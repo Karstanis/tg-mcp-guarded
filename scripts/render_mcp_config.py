@@ -5,8 +5,23 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
+
+
+def _detect_python_command(repo: Path) -> str:
+    candidates = [
+        repo / ".venv_win/Scripts/python.exe",
+        repo / ".venv/Scripts/python.exe",
+        repo / "venv/Scripts/python.exe",
+        repo / ".venv/bin/python3",
+        repo / "venv/bin/python3",
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            return str(candidate.resolve())
+    return str((repo / "venv/bin/python3").resolve())
 
 
 def _build_read_server(
@@ -18,8 +33,9 @@ def _build_read_server(
 ) -> dict:
     read_session_path = str((repo / f"data/sessions/{session_name}.session").resolve())
     actions_session_path = str((repo / f"data/sessions/{actions_session_name}.session").resolve())
+    pythonpath = os.pathsep.join([str((repo / "tganalytics").resolve()), str(repo.resolve())])
     env = {
-        "PYTHONPATH": f"{(repo / 'tganalytics').resolve()}:{repo.resolve()}",
+        "PYTHONPATH": pythonpath,
         "TG_SESSIONS_DIR": str((repo / "data/sessions").resolve()),
         "TG_SESSION_PATH": read_session_path,
         "TG_READ_SESSION_PATH": read_session_path,
@@ -47,7 +63,7 @@ def _build_read_server(
 
     return {
         server_name: {
-            "command": str((repo / "venv/bin/python3").resolve()),
+            "command": _detect_python_command(repo),
             "args": [str((repo / "tganalytics/mcp_server_read.py").resolve())],
             "env": env,
         }
@@ -63,8 +79,9 @@ def _build_actions_server(
 ) -> dict:
     actions_session_path = str((repo / f"data/sessions/{session_name}.session").resolve())
     read_session_path = str((repo / f"data/sessions/{read_session_name}.session").resolve())
+    pythonpath = os.pathsep.join([str((repo / "tganalytics").resolve()), str(repo.resolve())])
     env = {
-        "PYTHONPATH": f"{(repo / 'tganalytics').resolve()}:{repo.resolve()}",
+        "PYTHONPATH": pythonpath,
         "TG_SESSIONS_DIR": str((repo / "data/sessions").resolve()),
         "TG_SESSION_PATH": actions_session_path,
         "TG_READ_SESSION_PATH": read_session_path,
@@ -112,7 +129,7 @@ def _build_actions_server(
 
     return {
         server_name: {
-            "command": str((repo / "venv/bin/python3").resolve()),
+            "command": _detect_python_command(repo),
             "args": [str((repo / "tganalytics/mcp_server_actions.py").resolve())],
             "env": env,
         }

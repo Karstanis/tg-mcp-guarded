@@ -29,8 +29,13 @@ def test_no_sys_path_append_in_library_code():
     for path in repo.rglob("*.py"):
         # skip tests, scripts, venv, and site-packages
         rel = path.relative_to(repo)
-        rel_str = str(rel)
-        if rel_str.startswith(("tests/", "scripts/", "venv/")) or "site-packages" in rel_str:
+        rel_str = str(rel).replace("\\", "/")
+        parts = set(rel.parts)
+        if (
+            rel_str.startswith(("tests/", "scripts/", "venv/", ".venv/"))
+            or "site-packages" in rel_str
+            or any(part == "venv" or part.startswith(".venv") for part in parts)
+        ):
             continue
         text = path.read_text(encoding="utf-8")
         if "sys.path.append(" in text:

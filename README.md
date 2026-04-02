@@ -39,6 +39,23 @@ cp .env.sample .env
 PYTHONPATH=tganalytics:. python3 -m pytest tests/ -q
 ```
 
+### Windows PowerShell quick start
+
+For Windows/PowerShell, use a local venv with copied binaries instead of `venv/bin/python3`:
+
+```powershell
+python -m venv --copies .venv_win
+.\.venv_win\Scripts\python -m pip install -r requirements.txt
+$env:PYTHONPATH = "tganalytics;."
+$env:TG_API_ID = "1"
+$env:TG_API_HASH = "testhash"
+.\.venv_win\Scripts\python -m pytest tests\ -q
+```
+
+To render MCP config on Windows, `scripts/render_mcp_config.py` now auto-detects
+`.venv_win\Scripts\python.exe`, `.venv\Scripts\python.exe`, `venv\Scripts\python.exe`,
+and Unix-style `venv/bin/python3`.
+
 ## Session Bootstrap (Auth)
 
 `read` profile remains write-safe, but initial Telegram login requires auth requests.
@@ -130,6 +147,13 @@ python3 scripts/render_mcp_config.py \
 python3 scripts/check_session_paths.py \
   --read-session-path /absolute/path/to/tg-mcp/data/sessions/my_account_ro.session \
   --actions-session-path /absolute/path/to/tg-mcp/data/sessions/my_account.session
+```
+
+On Windows, `scripts/check_tg_mcp.sh` is optional because it is a Bash helper.
+You can render the config directly with PowerShell:
+
+```powershell
+.\.venv_win\Scripts\python scripts\render_mcp_config.py --repo "$PWD" --profile read
 ```
 
 ## Global MCP Setup (All Projects in Codex)

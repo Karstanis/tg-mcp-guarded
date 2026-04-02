@@ -6,6 +6,8 @@ import pytest
 os.environ.setdefault("TG_API_ID", "1")
 os.environ.setdefault("TG_API_HASH", "testhash")
 
+import json
+
 import mcp_server_common as common
 
 
@@ -95,15 +97,17 @@ def test_detect_live_session_conflict_same_profile_same_session(monkeypatch, tmp
     session_path = str((tmp_path / "dmatskevich_ro.session").resolve())
     registry_file = tmp_path / "session_registry.json"
     registry_file.write_text(
-        (
-            '{"claims": {'
-            '"read:111": {'
-            '"pid": 111, '
-            '"profile": "read", '
-            f'"session_path": "{session_path}", '
-            '"updated_at": 1'
-            "}"
-            "}}"
+        json.dumps(
+            {
+                "claims": {
+                    "read:111": {
+                        "pid": 111,
+                        "profile": "read",
+                        "session_path": session_path,
+                        "updated_at": 1,
+                    }
+                }
+            }
         ),
         encoding="utf-8",
     )
